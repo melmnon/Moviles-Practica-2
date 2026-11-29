@@ -1,8 +1,13 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:prac2/sudoku_screen.dart';
-import 'menu.dart';
 
-void main() {
+import 'package:material_ui/material_ui.dart';
+import 'menu.dart';
+import 'app_theme.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await AppTheme.loadTheme();
+
   runApp(const SudokuApp());
 }
 
@@ -11,15 +16,21 @@ class SudokuApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Sudoku',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-            seedColor: Colors.red),
-        useMaterial3: true,
-      ),
-      home: const MainMenu(),
+    return ValueListenableBuilder<Color>(
+      valueListenable: AppTheme.colorNotifier,
+      builder: (context, selectedColor, child) {
+        return MaterialApp(
+          title: 'Sudoku',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: selectedColor,
+            ),
+            useMaterial3: true,
+          ),
+          home: const MainMenu(),
+        );
+      },
     );
   }
 }

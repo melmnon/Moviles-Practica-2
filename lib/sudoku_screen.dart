@@ -1,8 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:fludoku/fludoku.dart';
+import 'dart:async';
+
+import 'victory_screen.dart';
+import 'models/game_result.dart';
+import 'services/game_storage.dart';
 
 class SudokuScreen extends StatefulWidget {
-  const SudokuScreen({super.key});
+  final PuzzleDifficulty initialDifficulty;
+
+  const SudokuScreen({
+    super.key,
+    this.initialDifficulty = PuzzleDifficulty.medium,
+  });
 
   @override
   State<SudokuScreen> createState() => _SudokuScreenState();
@@ -10,7 +20,7 @@ class SudokuScreen extends StatefulWidget {
 
 class _SudokuScreenState extends State<SudokuScreen> {
   //dificultad actual (hay normal y difícil)
-  PuzzleDifficulty _difficulty = PuzzleDifficulty.medium;
+  late PuzzleDifficulty _difficulty;
 
   //tablero inicial de la partida actual (para poder reiniciar sin cambiar de tablero)
   late List<List<int>> _initialBoard;
@@ -30,9 +40,18 @@ class _SudokuScreenState extends State<SudokuScreen> {
 
   bool _isCompleted = false;
 
+  int _mistakes = 0;
+
+  //temporizador
+  Timer? _timer;
+  Duration _elapsedTime = Duration.zero;
+
   @override
   void initState() {
     super.initState();
+
+    _difficulty = widget.initialDifficulty;
+
     _generateNewGame();
   }
 
@@ -93,6 +112,28 @@ class _SudokuScreenState extends State<SudokuScreen> {
     _selectedRow = null;
     _selectedCol = null;
     _isCompleted = false;
+    _mistakes = 0;
+    _startTimer();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _elapsedTime = Duration.zero;
+
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || _isCompleted) return;
+
+      setState(() {
+        _elapsedTime += const Duration(seconds: 1);
+      });
+    });
+  }
+
+  String _formatTime(Duration duration) {
+    final minutes = duration.inMinutes.toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+
+    return '$minutes:$seconds';
   }
 
   void _selectCell(int row, int col) {
@@ -102,28 +143,63 @@ class _SudokuScreenState extends State<SudokuScreen> {
     });
   }
 
-  void _setNumber(int value) {
+
+  Future<void> _setNumber(int value) async {
     final r = _selectedRow;
     final c = _selectedCol;
+
     if (r == null || c == null) return;
-    if (_isFixed[r][c]) return; //no se pueden modificar casillas pista
+    if (_isFixed[r][c]) return;
+    if (_isCompleted) return;
 
     setState(() {
       _board[r][c] = value;
+
+      //fallo
+      if (value != 0 && _isWrongMove(r, c)) {
+        _mistakes++;
+      }
+
       _isCompleted = _checkIfCompleted();
+
+      if (_isCompleted) {
+        _timer?.cancel();
+      }
     });
+
+    //victoria
+    if (_isCompleted && mounted) {
+      final result = GameResult(
+        mistakes: _mistakes,
+        timeInSeconds: _elapsedTime.inSeconds,
+        difficulty: _difficulty == PuzzleDifficulty.medium
+            ? 'normal'
+            : 'hard',
+        completedAt: DateTime.now(),
+      );
+
+      await GameStorage.saveResult(result);
+
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => VictoryScreen(
+            mistakes: _mistakes,
+            elapsedTime: _elapsedTime,
+            difficulty: _difficulty,
+          ),
+        ),
+      );
+    }
   }
+
 
   void _resetBoard() {
     setState(() {
       _loadPuzzleFromMatrix(_initialBoard);
     });
-  }
-
-  void _changeDifficulty(PuzzleDifficulty newDifficulty) {
-    if (_difficulty == newDifficulty) return;
-    _difficulty = newDifficulty;
-    _generateNewGame();
   }
 
   //comprueba si el número puesto por el jugador coincide con la solución
@@ -219,42 +295,61 @@ class _SudokuScreenState extends State<SudokuScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              //seleccionar de dificultad
-              SegmentedButton<PuzzleDifficulty>(
-                segments: const [
-                  ButtonSegment(
-                    value: PuzzleDifficulty.medium,
-                    label: Text('Normal'),
+              // temporal para probar la pantalla de victoria
+              OutlinedButton.icon(
+                onPressed: () {
+                  _timer?.cancel();
+
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => VictoryScreen(
+                        mistakes: _mistakes,
+                        elapsedTime: _elapsedTime,
+                        difficulty: _difficulty,
+                      ),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.emoji_events),
+                label: const Text('Probar pantalla de victoria'),
+              ),
+              // fin de lo temporal
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  //temporizador
+                  Icon(
+                    Icons.timer_outlined,
+                    color: colorScheme.primary,
                   ),
-                  ButtonSegment(
-                    value: PuzzleDifficulty.hard,
-                    label: Text('Difícil'),
+                  const SizedBox(width: 6),
+                  Text(
+                    _formatTime(_elapsedTime),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+
+                  const SizedBox(width: 24),
+
+                  //fallos
+                  Icon(
+                    Icons.close,
+                    color: colorScheme.error,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Fallos: $_mistakes',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
-                selected: {_difficulty},
-                onSelectionChanged: (selection) {
-                  _changeDifficulty(selection.first);
-                },
               ),
               const SizedBox(height: 8),
-              if (_isCompleted)
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Text(
-                    '¡Sudoku completado correctamente!',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
               AspectRatio(
                 aspectRatio: 1,
                 child: GridView.builder(
