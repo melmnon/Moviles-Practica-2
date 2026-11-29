@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:fludoku/fludoku.dart';
 
 class SudokuScreen extends StatefulWidget {
@@ -38,7 +38,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
 
   //lee un valor del tablero y convierte null a 0
   int _readCell(Board board, int row, int col) {
-    return board.getAt(row: row, col: col) ?? 0;
+    return board.getAt(row: row, col: col);
   }
 
   List<List<int>> _boardToMatrix(Board board) {
