@@ -1,9 +1,10 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:fludoku/fludoku.dart';
+
 import 'sudoku_screen.dart';
 import 'ranking_screen.dart';
 import 'settings_screen.dart';
+import 'audio_manager.dart';
 
 class MainMenu extends StatefulWidget {
   const MainMenu({super.key});
@@ -13,8 +14,14 @@ class MainMenu extends StatefulWidget {
 }
 
 class _MainMenuState extends State<MainMenu> {
-
   PuzzleDifficulty _difficulty = PuzzleDifficulty.medium;
+
+  @override
+  void initState() {
+    // pone la música del menú al entrar a la pantalla
+    super.initState();
+    AudioManager.instance.playMusic(AudioManager.menuMusic);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,11 +36,7 @@ class _MainMenuState extends State<MainMenu> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  Icons.grid_on,
-                  size: 90,
-                  color: colorScheme.primary,
-                ),
+                Icon(Icons.grid_on, size: 90, color: colorScheme.primary),
 
                 const SizedBox(height: 16),
 
@@ -73,6 +76,7 @@ class _MainMenuState extends State<MainMenu> {
                   ],
                   selected: {_difficulty},
                   onSelectionChanged: (selection) {
+                    AudioManager.instance.playButton();
                     setState(() {
                       _difficulty = selection.first;
                     });
@@ -86,14 +90,16 @@ class _MainMenuState extends State<MainMenu> {
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: () {
+                      AudioManager.instance.playButton();
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => SudokuScreen(
-                            initialDifficulty: _difficulty,
-                          ),
+                          builder: (context) =>
+                              SudokuScreen(initialDifficulty: _difficulty),
                         ),
-                      );
+                      ).then((_) {
+                        AudioManager.instance.playMusic(AudioManager.menuMusic);
+                      });
                     },
                     icon: const Icon(Icons.play_arrow),
                     label: const Text('Jugar'),
@@ -107,12 +113,15 @@ class _MainMenuState extends State<MainMenu> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () {
+                      AudioManager.instance.playButton();
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const SettingsScreen(),
                         ),
-                      );
+                      ).then((_) {
+                        AudioManager.instance.playMusic(AudioManager.menuMusic);
+                      });
                     },
                     icon: const Icon(Icons.settings),
                     label: const Text('Ajustes'),
@@ -126,12 +135,15 @@ class _MainMenuState extends State<MainMenu> {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: () {
+                      AudioManager.instance.playButton();
                       Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) => const RankingScreen(),
                         ),
-                      );
+                      ).then((_) {
+                        AudioManager.instance.playMusic(AudioManager.menuMusic);
+                      });
                     },
                     icon: const Icon(Icons.emoji_events),
                     label: const Text('Ranking'),

@@ -4,6 +4,7 @@ import 'package:fludoku/fludoku.dart';
 
 import 'models/game_result.dart';
 import 'services/game_storage.dart';
+import 'audio_manager.dart';
 
 class RankingScreen extends StatefulWidget {
   const RankingScreen({super.key});
@@ -32,6 +33,7 @@ class _RankingScreenState extends State<RankingScreen> {
   }
 
   void _changeDifficulty(PuzzleDifficulty difficulty) {
+    AudioManager.instance.playButton();
     setState(() {
       _difficulty = difficulty;
       _loadResults();
@@ -64,6 +66,13 @@ class _RankingScreenState extends State<RankingScreen> {
       appBar: AppBar(
         title: const Text('Ranking'),
         centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            AudioManager.instance.playButton();
+            Navigator.pop(context);
+          },
+        ),
       ),
       body: SafeArea(
         child: Padding(

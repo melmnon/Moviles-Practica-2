@@ -3,6 +3,7 @@ import 'package:fludoku/fludoku.dart';
 import 'dart:async';
 
 import 'victory_screen.dart';
+import 'audio_manager.dart';
 import 'models/game_result.dart';
 import 'services/game_storage.dart';
 
@@ -51,6 +52,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
     super.initState();
 
     _difficulty = widget.initialDifficulty;
+    AudioManager.instance.playMusic(AudioManager.gameMusic);
 
     _generateNewGame();
   }
@@ -169,6 +171,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
 
     //victoria
     if (_isCompleted && mounted) {
+      await AudioManager.instance.playVictory();
       final result = GameResult(
         mistakes: _mistakes,
         timeInSeconds: _elapsedTime.inSeconds,
@@ -278,12 +281,18 @@ class _SudokuScreenState extends State<SudokuScreen> {
         title: Text('Sudoku - $difficultyLabel'),
         actions: [
           IconButton(
-            onPressed: _generateNewGame,
+            onPressed: () {
+              AudioManager.instance.playButton();
+              _generateNewGame();
+            },
             tooltip: 'Nuevo tablero',
             icon: const Icon(Icons.autorenew),
           ),
           IconButton(
-            onPressed: _resetBoard,
+            onPressed: () {
+              AudioManager.instance.playButton();
+              _resetBoard();
+            },
             tooltip: 'Reiniciar tablero',
             icon: const Icon(Icons.refresh),
           ),
@@ -298,6 +307,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
               // temporal para probar la pantalla de victoria
               OutlinedButton.icon(
                 onPressed: () {
+                  AudioManager.instance.playVictory();
                   _timer?.cancel();
 
                   Navigator.pushReplacement(
