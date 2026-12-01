@@ -304,7 +304,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // temporal para probar la pantalla de victoria
+              /* temporal para probar la pantalla de victoria
               OutlinedButton.icon(
                 onPressed: () {
                   AudioManager.instance.playVictory();
@@ -324,7 +324,7 @@ class _SudokuScreenState extends State<SudokuScreen> {
                 icon: const Icon(Icons.emoji_events),
                 label: const Text('Probar pantalla de victoria'),
               ),
-              // fin de lo temporal
+               fin de lo temporal */
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

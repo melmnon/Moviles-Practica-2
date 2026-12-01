@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:fludoku/fludoku.dart';
 
@@ -63,6 +62,7 @@ class _RankingScreenState extends State<RankingScreen> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: const Text('Ranking'),
         centerTitle: true,
@@ -74,155 +74,165 @@ class _RankingScreenState extends State<RankingScreen> {
           },
         ),
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              SegmentedButton<PuzzleDifficulty>(
-                segments: const [
-                  ButtonSegment(
-                    value: PuzzleDifficulty.medium,
-                    label: Text('Normal'),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/fondo.png',
+              fit: BoxFit.cover,
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  SegmentedButton<PuzzleDifficulty>(
+                    segments: const [
+                      ButtonSegment(
+                        value: PuzzleDifficulty.medium,
+                        label: Text('Normal'),
+                      ),
+                      ButtonSegment(
+                        value: PuzzleDifficulty.hard,
+                        label: Text('Difícil'),
+                      ),
+                    ],
+                    selected: {_difficulty},
+                    onSelectionChanged: (selection) {
+                      _changeDifficulty(selection.first);
+                    },
                   ),
-                  ButtonSegment(
-                    value: PuzzleDifficulty.hard,
-                    label: Text('Difícil'),
-                  ),
-                ],
-                selected: {_difficulty},
-                onSelectionChanged: (selection) {
-                  _changeDifficulty(selection.first);
-                },
-              ),
 
-              const SizedBox(height: 24),
+                  const SizedBox(height: 24),
 
-              Expanded(
-                child: FutureBuilder<List<GameResult>>(
-                  future: _resultsFuture,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(
-                        child: CircularProgressIndicator(),
-                      );
-                    }
+                  Expanded(
+                    child: FutureBuilder<List<GameResult>>(
+                      future: _resultsFuture,
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }
 
-                    if (snapshot.hasError) {
-                      return const Center(
-                        child: Text('Error al cargar el ranking.'),
-                      );
-                    }
+                        if (snapshot.hasError) {
+                          return const Center(
+                            child: Text('Error al cargar el ranking.'),
+                          );
+                        }
 
-                    final results = snapshot.data ?? [];
+                        final results = snapshot.data ?? [];
 
-                    if (results.isEmpty) {
-                      return Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.emoji_events_outlined,
-                              size: 72,
-                              color: colorScheme.outline,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Todavía no hay partidas.',
-                              style: TextStyle(
-                                fontSize: 18,
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '¡Completa un Sudoku para aparecer aquí!',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }
-
-                    return ListView.separated(
-                      itemCount: results.length,
-                      separatorBuilder: (context, index) =>
-                      const SizedBox(height: 10),
-                      itemBuilder: (context, index) {
-                        final result = results[index];
-
-                        return Card(
-                          color: colorScheme.surfaceContainer,
-                          elevation: 0,
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Row(
+                        if (results.isEmpty) {
+                          return Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                CircleAvatar(
-                                  backgroundColor:
-                                  index == 0
-                                      ? colorScheme.primary
-                                      : colorScheme.surfaceContainerHighest,
-                                  child: Text(
-                                    '${index + 1}',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: index == 0
-                                          ? colorScheme.onPrimary
-                                          : colorScheme.onSurface,
-                                    ),
-                                  ),
+                                Icon(
+                                  Icons.emoji_events_outlined,
+                                  size: 72,
+                                  color: colorScheme.outline,
                                 ),
-
-                                const SizedBox(width: 14),
-
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        '${result.mistakes} fallos',
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        _formatDate(result.completedAt),
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
+                                const SizedBox(height: 16),
                                 Text(
-                                  _formatTime(result.timeInSeconds),
+                                  'Todavía no hay partidas.',
                                   style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.primary,
+                                    fontSize: 18,
+                                    color: colorScheme.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '¡Completa un Sudoku para aparecer aquí!',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
+                          );
+                        }
+
+                        return ListView.separated(
+                          itemCount: results.length,
+                          separatorBuilder: (context, index) =>
+                          const SizedBox(height: 10),
+                          itemBuilder: (context, index) {
+                            final result = results[index];
+
+                            return Card(
+                              color: colorScheme.surfaceContainer,
+                              elevation: 0,
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(
+                                      backgroundColor:
+                                      index == 0
+                                          ? colorScheme.primary
+                                          : colorScheme.surfaceContainerHighest,
+                                      child: Text(
+                                        '${index + 1}',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: index == 0
+                                              ? colorScheme.onPrimary
+                                              : colorScheme.onSurface,
+                                        ),
+                                      ),
+                                    ),
+
+                                    const SizedBox(width: 14),
+
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            '${result.mistakes} fallos',
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            _formatDate(result.completedAt),
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: colorScheme.onSurfaceVariant,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    Text(
+                                      _formatTime(result.timeInSeconds),
+                                      style: TextStyle(
+                                        fontSize: 17,
+                                        fontWeight: FontWeight.bold,
+                                        color: colorScheme.primary,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         );
                       },
-                    );
-                  },
-                ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
